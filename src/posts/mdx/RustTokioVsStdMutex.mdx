@@ -14,7 +14,15 @@ Your reasons are wrong
 
 ### !!sections intro
 
-If you are building a web server in Rust and need to manage a little bit of shared state, you will likely use a Mutex. Mutexes can be hazardous, leading to weird and difficult to debug errors, and the Rust ecosystem often lets you avoid dealing with them yourself (for example a lot of rust client libraries use mutexes internally, so you don't have to), but if you need to manage some shared state inside a server yourself, they are often the simplest and most straightforward way to do so. Before you even get to using a mutex though, you run into a problem. There are two main mutex's to choose from, [std::sync::Mutex](https://doc.rust-lang.org/std/sync/struct.Mutex.html) and [tokio::sync::Mutex](https://docs.rs/tokio/latest/tokio/sync/struct.Mutex.html), and it is not immediately obvious which one you should use.
+If you are building a web server in Rust and need to manage a little bit of shared state, you will likely use a Mutex. Mutexes can be hazardous, leading to weird and difficult to debug errors, and the Rust ecosystem often lets you avoid dealing with them yourself (for example a lot of rust client libraries use mutexes internally, so you don't have to), but if you need to manage some shared state inside a server yourself, they are often the simplest and most straightforward way to do so. Before you even get to using a mutex though, you run into a problem. There are two main mutex's to choose from and it is not immediately obvious which one you should use. 
+
+In this article, we'll look at when you should use one mutex over the other and why the common justification for which one you use misses some important details. We'll also take a small peak at how Rust's async/await works under the hood, see why it can produce some unintuitive compiler errors, and throw in some linter settings you can use so you don't have to keep explaining to your team why the error they are getting is actually caused by a problem 500 lines later.
+
+[std::sync::Mutex](https://doc.rust-lang.org/std/sync/struct.Mutex.html) and [tokio::sync::Mutex](https://docs.rs/tokio/latest/tokio/sync/struct.Mutex.html), and it is not immediately obvious which one you should use.
+
+# A Heading
+First let's look at our choices
+
 
 `std::sync::Mutex` is a regular mutex. You acquire a lock on the mutex by calling `lock()`, which blocks the thread until the lock is acquired. `tokio::sync::Mutex` on the otherhand is an async mutex. Instead of blocking the thread, `lock()` returns a future that you await, handing the thread back to Tokio until the lock is acquired. 
 
