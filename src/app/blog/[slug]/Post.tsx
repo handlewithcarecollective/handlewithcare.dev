@@ -11,7 +11,11 @@ export function Post({
   serverOnly?: boolean;
 }) {
   return (
-    <main className="mx-auto mt-20 flex max-w-prose flex-col gap-4">
+    <main
+      className={`mx-auto mt-20 flex flex-col gap-4 ${
+        post.slug === "rust_tokio_vs_std_mutex" ? "max-w-3xl" : "max-w-prose"
+      }`}
+    >
       <header className="flex flex-col gap-8">
         <Link href="/blog">Back to all writing</Link>
         <p>{post.date}</p>
