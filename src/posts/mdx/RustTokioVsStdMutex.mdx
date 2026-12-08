@@ -4,30 +4,25 @@ import { LeadIn } from "@/components/blog/LeadIn.tsx";
 
 !title Rust Tokio Mutex vs Std Mutex: It's not about performance
 
-Your reasons are wrong
+Todo: Update date.
+Todo: Add sections.
 
 !date November 3, 2026
 
 !author Phillip Diffley
 
-!snippet Todo
+!snippet If you ask what mutex you should use in Rust, the justifications often center around performance, but there is more to it than that. 
 
 ### !!sections intro
 
-If you are building a web server in Rust and need to manage a little bit of shared state, you will likely use a Mutex. Mutexes can be hazardous, leading to weird and difficult to debug errors, and the Rust ecosystem often lets you avoid dealing with them yourself (for example a lot of rust client libraries use mutexes internally, so you don't have to), but if you need to manage some shared state inside a server yourself, they are often the simplest and most straightforward way to do so. Before you even get to using a mutex though, you run into a problem. There are two main mutex's to choose from and it is not immediately obvious which one you should use. 
+If you are building a web server in Rust and need to manage a little bit of shared state, you will likely use a Mutex. Mutexes can be hazardous, leading to weird and difficult to debug errors, and the Rust ecosystem often lets you avoid dealing with them yourself (for example a lot of rust client libraries use mutexes internally, so you don't have to), but if you need to manage some shared state inside a server yourself, they are often the simplest and most straightforward way to do so. Before you even get to using a mutex though, you run into a problem. There are two main mutex's to choose from, [std::sync::Mutex](https://doc.rust-lang.org/std/sync/struct.Mutex.html) and [tokio::sync::Mutex](https://docs.rs/tokio/latest/tokio/sync/struct.Mutex.html), and it is not immediately obvious which one you should use. 
 
-In this article, we'll look at when you should use one mutex over the other and why the common justification for which one you use misses some important details. We'll also take a small peak at how Rust's async/await works under the hood, see why it can produce some unintuitive compiler errors, and throw in some linter settings you can use so you don't have to keep explaining to your team why the error they are getting is actually caused by a problem 500 lines later.
+In this article, we'll look at when you should use one mutex over the other and why the common justification for which one you use misses some important details. We'll also peek at how a bit of Rust's async/await works under the hood, see why it can produce some unintuitive compiler errors, and throw in some linter settings you can use so you don't have to keep explaining to your team why the error they are getting is actually caused by a problem 500 lines later.
 
-WHICH MUTEXES CAN WE USE
-
-[std::sync::Mutex](https://doc.rust-lang.org/std/sync/struct.Mutex.html) and [tokio::sync::Mutex](https://docs.rs/tokio/latest/tokio/sync/struct.Mutex.html), and it is not immediately obvious which one you should use.
 
 ### !!sections choices
 
-First let's look at our choices
-
-
-`std::sync::Mutex` is a regular mutex. You acquire a lock on the mutex by calling `lock()`, which blocks the thread until the lock is acquired. `tokio::sync::Mutex` on the otherhand is an async mutex. Instead of blocking the thread, `lock()` returns a future that you await, handing the thread back to Tokio until the lock is acquired. 
+First, let's look at our choices of mutex. `std::sync::Mutex` is a regular mutex. You acquire a lock on the mutex by calling `lock()`, which blocks the thread until the lock is acquired. `tokio::sync::Mutex` on the otherhand is an async mutex. Instead of blocking the thread, `lock()` returns a future that you await, handing the thread back to Tokio until the lock is acquired. 
 
 ```rust 
 #[tokio::main]
@@ -45,7 +40,7 @@ async fn main() {
 
 Since the Tokio mutex hands the thread back to the async runtime while you wait for the lock, you can safely hold a lock on a tokio mutex over an await. A std mutex lock on the other hand cannot be held over an await. Attempting to do so usually results in a compiler error and when it doesn't, will likely deadlock the tokio runtime. 
 
-Building a webserver, you are working in an async context, so you’d think you should just the Tokio mutex which is more compatible with that environment, but the recommendation is actually to default to the std mutex and only switch to Tokio’s mutex if needed.
+Building a webserver, you are working in an async context, so you’d think you should just use the Tokio mutex which is more compatible with that environment, but the recommendation is actually to default to the std mutex and only switch to Tokio’s mutex if needed.
 
 The immediately explanation for this choice is often performance. Tokio's mutex uses a std mutex under the hood in addition to doing a few other operations to make it work in an async context, so it is never going to be faster than the std mutex. Since most mutex use cases don't require holding a lock over an await, or holding a lock long enough to cause issues with the tokio runtime, the conventional wisdom is to just use the option that is more performant. 
 
@@ -236,14 +231,13 @@ async fn main() {
 }
 ```
 
-The line `tokio::spawn(async move { fails().await });` fails with the error `future created by async block is not 'Send'`. This error is a bit more helpful than the axum error. The compiler also gives a helpful note that holding the std mutex guard over an await is what is making the future `!Send`, "not Send". 
-This is probably all someone wants to know when they encounter this error in their codebase, but it is also like saying grass is green because it is filled with green stuff (todo link xkcd). To get a deeper understanding of what is happening here, we need to understand the details of two Rust features, the `Send` trait and futures.
+The line `tokio::spawn(async move { fails().await });` fails with the error `future created by async block is not 'Send'`. This error is a bit more helpful than the axum error. The compiler also gives a helpful note that holding the std mutex guard over an await is what is making the future `!Send`, "not Send". This is probably all someone wants to know when they encounter this error in their codebase, but it is also like saying grass is green because it is [filled with green stuff](https://xkcd.com/1818). To get a deeper understanding of what is happening here, we need to understand the details of two Rust features, the `Send` trait and futures.
 
 First, `Send`. The `Send` trait indicates that a value can be safely moved between threads, and if the value is `!Send`, it cannot be moved between threads. Most values in Rust are `Send`, and the trait is automatically implemented for structs and enums that are composed of `Send` values, but introducing one `!Send` value into a struct forces that entire struct to be `!Send`.
 
-Second, futures. In Rust, async functions desugar to regular functions that return a future. This future is a generated state machine that holds everything needed to execute the async function's code between awaits. The future can be passed around the async runtime's worker threads at each stage of execution. A thread will execute the function's first block of synchronous code until an await is hit. Execution then stops stops until the await is finished and another worker thread can resume executing the function. When you create a value in a function and have not dropped it before reaching an await, that value needs to be stored in the future so the state is available when execution is picked back up after the await.
+Second, futures. In Rust, async functions desugar to regular functions that return a future. This future is a generated state machine that holds everything needed to execute the async function's code between awaits. The future can be passed around the async runtime's worker threads at each stage of execution. A thread will execute the function's first block of synchronous code until an await is hit. Execution then stops until the await is finished and another worker thread can resume executing the function. When you create a value in a function and have not dropped it before reaching an await, that value needs to be stored in the future so the state is available when execution is picked back up after the await.
 
-For [OS compatibility reasons](https://doc.rust-lang.org/std/sync/struct.MutexGuard.html#impl-Send-for-MutexGuard%3C'_,+T%3E), the std mutex's mutex guard is `!Send`, and when you hold a std mutex guard over an await that mutex guard has to be stored in the function's future. This then makes the entire future `!Send`.
+For [OS compatibility reasons](https://doc.rust-lang.org/std/sync/struct.MutexGuard.html#impl-Send-for-MutexGuard%3C'_,+T%3E), the std mutex's mutex guard is `!Send`, and when you hold a std mutex guard over an await, that mutex guard has to be stored in the function's future. This then makes the entire future `!Send`<FootnoteRef id="fnref-2" href="#fn-2">2</FootnoteRef>. 
 
 As far as the compiler is concerned there is nothing inherently wrong with having a `!Send` future, and you can sometimes get away with it. But `spawn` creates a situation where a future may be moved between different worker threads at different stages of execution, so it requires the future to be `Send`. Simlarly axum handlers are required to be `Send` so that they can be spawned on a task, so if you are using axum, you will pretty much always get an error holding a std mutex lock over an await. On the other hand, the `join!` function does not require two futures to be `Send`, and the Actix server framework does not require handler's to be `Send`, so we won't get the same error in those contexts.
 
@@ -257,8 +251,8 @@ If you are using the Rust nightly toolchain, there is actually a compiler check 
 ```
 to your project root (eg. src/main.rs or src/lib.rs).
 
-If you are on the stable channel, you can check for this with Clippy, Rust's linter. By default, Clippy will give a warning when a std mutex is held over an await. You can upgrade that to an error by adding
-Todo: Link to clippy
+If you are on the stable channel, you can check for this with [Clippy](https://doc.rust-lang.org/stable/clippy/), Rust's linter. By default, Clippy will give a warning when a std mutex is held over an await. You can upgrade that to an error by adding
+
 ```
 [lints.clippy]
 await_holding_lock = "deny"
@@ -297,7 +291,8 @@ impl Verifier {
     // acquire the tokio refresh lock
     let _refresh_lock = self.refresh_lock.lock().await;
     
-    // if the refresh id has changed, the key set has already been updated. Return early.
+    // if the refresh id has changed, the key set has already been updated. 
+    // return early.
     let current_id = { self.key_set.read().unwrap().refresh_id };
     if current_id != old_id {
       return Ok(());
@@ -333,3 +328,5 @@ Kablam.
 ### Footnotes
 
 <FootnoteRef id="fn-1" href="#fnref-1">1</FootnoteRef> An RwLock would actually make more sense here, but we're just doing this for explanatory purposes.
+
+<FootnoteRef id="fn-2" href="#fnref-2">2</FootnoteRef> For a deeper dive on `Send` and `!Send` futures see David Wood's [excellent blog post](https://blog.rust-lang.org/inside-rust/2019/10/11/AsyncAwait-Not-Send-Error-Improvements/) on the topic.
