@@ -52,7 +52,7 @@ async fn main() {
   // Lock and release a std mutex a bunch of times
   // and print the average lock time
   let std_mutex = std::sync::Mutex::new(0u64);
-  let start = Instant::now();
+  let start = std::time::Instant::now();
   for _ in 0..n {
     std_mutex.lock().unwrap();
   }
@@ -63,7 +63,7 @@ async fn main() {
   // Lock and release a Tokio mutex a bunch of times
   // and print the average lock time
   let tokio_mutex = tokio::sync::Mutex::new(0u64);
-  let start = Instant::now();
+  let start = std::time::Instant::now();
   for _ in 0..n {
     tokio_mutex.lock().await;
   }
@@ -146,7 +146,7 @@ The `get_from_db` endpoint handler is pretty simple here. It locks the map of cl
 And this is hard to detect. From a correctness standpoint, there's nothing wrong with this code. The right data is being returned from the right databases, so basic correctness tests will pass. In this particularly flagrant case, we'd probably notice the issue when this endpoint starts timing out under high request load, or if our engineers are really on top of their observability, we might notice that the response time for the endpoint is unusually high, but on a less frequently used path, this could go undetected causing low grade performance degradation and sporadic seemingly unrelated errors for a long time.
 
 Which gets to the main point of this article. Even when the compiler allows it, holding any mutex over an await is usually not what you want to do, and a mutex that allows you to do that is often times an anti-feature. If we replace the Tokio mutex with a std mutex in the code above, the line where we set the endpoint's handler, 
-```
+```rust
   .route("/version/{id}", get(get_from_db))
 ``` 
 throws a compiler error 
@@ -164,17 +164,16 @@ async fn get_from_db(
   State(state): State<AppState>,
   Path(id): Path<Uuid>,
 ) -> Result<String, StatusCode> {
-  // Lock the map, clone the client, and release the lock
+  // Lock the map
   let client = {
-    let map_guard = state.pools.lock().unwrap();
-    map_guard.get(&id)
-      .ok_or(StatusCode::NOT_FOUND)?.clone()
+    let map_guard = state.client_map.lock().unwrap();
+    map_guard.get(&id).ok_or(StatusCode::NOT_FOUND)?.clone()
   };
 
-  // Send a placeholder query retrieving the
-  // database's version
+  // Send a placeholder query retrieving the database's version
   sqlx::query_scalar::<_, String>("SELECT version()")
-    .fetch_one(&client).await
+    .fetch_one(&client)
+    .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }
 ```
@@ -248,7 +247,7 @@ Putting all that together, the std mutex guard drunkenly stumbles into giving us
 
 If you are using the Rust nightly toolchain, there is actually a compiler check that is already applied to std mutex guards, `must_not_suspend`, but it is off by default. You can enable the check by adding  
 
-```
+```rust
 #![feature(must_not_suspend)]
 #![deny(must_not_suspend)]
 ```
@@ -322,7 +321,7 @@ impl Verifier {
 
 Here we use two locks, one [std::sync::RwLock](https://doc.rust-lang.org/std/sync/struct.RwLock.html) and one Tokio Mutex. We briefly lock the RwLock to access or set values on the key set, and use the Tokio mutex to regulate request flow.
 
-When the refresh function is called, we first get the current `refresh_id` and then acquire a lock on the Tokio mutex. If there is no existing refresh in progress, the lock is acquired, the new key set is retrieved, and the refresh id is updated. If there is a refresh in progress, when the lock is eventually acquired, the changed refresh id is detected and the function returns early since the key set was already updated. The Tokio mutex is not only preferred, but necessary here. We **want** to only one network request to be sent at a time, and the Tokio mutex lets us do that. 
+When the refresh function is called, we first get the current `refresh_id` and then acquire a lock on the Tokio mutex. If there is no existing refresh in progress, the lock is acquired, the new key set is retrieved, and the refresh id is updated. If there is a refresh in progress, when the lock is eventually acquired, the changed refresh id is detected and the function returns early since the key set was already updated. The Tokio mutex is not only preferred, but necessary here. We **want** only one network request to be sent at a time, and the Tokio mutex lets us do that. 
 
 Since holding a mutex lock over an await boundary causes difficult to diagnose problems in most use cases, the std mutex preventing that makes it a preferable default over the Tokio mutex. In the end the reason for defaulting to `std::sync::Mutex` is less about performance, and more about the Rust ecosystem trying (again) to stop you from shooting yourself in the foot. And when you need to switch to the Tokio mutex it is immediately apparent. 
 
