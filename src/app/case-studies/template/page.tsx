@@ -65,8 +65,8 @@ export default function CaseStudyTemplate() {
         <HomeSectionArticle className="min-h-0 px-4 md:min-h-0">
           <div className="mx-auto flex max-w-[640px] flex-col gap-4">
             <HomeParagraph>
-              [This is the client and the problem that they are/we are trying
-              to solve]
+              [This is the client and the problem that they are/we are trying to
+              solve]
             </HomeParagraph>
             <ul className="flex list-disc flex-col gap-2 pl-6 text-base md:text-xl">
               <li>What they needed</li>
@@ -86,8 +86,7 @@ export default function CaseStudyTemplate() {
             order={3}
             className="mx-auto max-w-[880px] self-center text-left md:text-center"
           >
-            [A one-sentence statement of the approach and why it fit the
-            client]
+            [A one-sentence statement of the approach and why it fit the client]
           </HomeHeading>
           <div className="flex flex-col gap-4 md:flex-row">
             <div className="border-brown text-gray flex min-h-[220px] flex-1 items-center justify-center border border-dashed p-6 text-center md:min-h-[300px]">
