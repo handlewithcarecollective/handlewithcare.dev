@@ -16,9 +16,7 @@ export function Post({
 }) {
   return (
     <main
-      className={`mx-auto mt-20 flex flex-col gap-4 ${
-        CUSTOM_WIDTHS[post.slug] ?? "max-w-prose"
-      }`}
+      className={`mx-auto mt-20 flex flex-col gap-4 max-w-[742px]`}
     >
       <header className="flex flex-col gap-8">
         <Link href="/blog">Back to all writing</Link>
