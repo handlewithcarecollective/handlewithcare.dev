@@ -1,6 +1,7 @@
 import { parseRoot } from "codehike/blocks";
 import PitterPatterLaunchAnnouncement from "./mdx/PitterPatterLaunchAnnouncement.mdx";
 import NoSuchThingIsomorphicLayoutEffect from "./mdx/NoSuchThingIsomorphicLayoutEffect.mdx";
+import RustTokioVsStdMutex from "./mdx/RustTokioVsStdMutex.mdx";
 import { Schema } from "./schema";
 import { WhyIRebuiltProseMirrorView } from "./tsx/WhyIRebuiltProseMirrorView/WhyIRebuiltProseMirrorView";
 import TechDebtAsProductStrategy from "./mdx/TechDebtAsProductStrategy/TechDebtAsProductStrategy.mdx";
@@ -16,6 +17,7 @@ import { PosUpdateDemo } from "./mdx/MakingReactProseMirrorReallyReallyFast/comp
 
 export function getPosts({ serverOnly }: { serverOnly?: boolean } = {}) {
   return [
+    parseRoot(RustTokioVsStdMutex, Schema),
     parseRoot(PitterPatterLaunchAnnouncement, Schema, {
       components: {
         CopyEmailButton: serverOnly ? () => null : CopyEmailButton,

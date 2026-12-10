@@ -3,6 +3,10 @@ import { BlogSection } from "@/components/blog/Section";
 import { getPosts } from "@/posts/posts";
 import { Children, isValidElement, cloneElement, Attributes } from "react";
 
+const CUSTOM_WIDTHS: Record<string, string> = {
+  rust_tokio_vs_std_mutex: "max-w-[742px]",
+};
+
 export function Post({
   post,
   serverOnly,
@@ -11,7 +15,9 @@ export function Post({
   serverOnly?: boolean;
 }) {
   return (
-    <main className="mx-auto mt-20 flex max-w-prose flex-col gap-4">
+    <main
+      className={`mx-auto mt-20 flex flex-col gap-4 max-w-[742px]`}
+    >
       <header className="flex flex-col gap-8">
         <Link href="/blog">Back to all writing</Link>
         <p>{post.date}</p>
