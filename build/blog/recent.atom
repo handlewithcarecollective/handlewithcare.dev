@@ -7,14 +7,14 @@
   </author>
   <icon>https://handlewithcare.dev/favicon.ico</icon>
   <id>https://handlewithcare.dev/blog/recent.atom</id>
-  <updated>2026-09-04T07:00:00.000Z</updated>
+  <updated>2026-12-10T05:00:00.000Z</updated>
   <link href="https://handlewithcare.dev/" />
   <link href="https://handlewithcare.dev/blog/recent.atom" rel="self" />
   <entry>
     <title type="text">Why I rebuilt ProseMirror’s renderer in React</title>
     <id>https://handlewithcare.dev/blog/why_i_rebuilt_prosemirror_view/</id>
-    <updated>2025-02-06T08:00:00.000Z</updated>
-    <published>2025-02-06T08:00:00.000Z</published>
+    <updated>2025-02-06T05:00:00.000Z</updated>
+    <published>2025-02-06T05:00:00.000Z</published>
     <link href="https://handlewithcare.dev/blog/why_i_rebuilt_prosemirror_view/" />
     <author>
       <name>Shane Friedman</name>
@@ -29,8 +29,8 @@
   <entry>
     <title type="text">There’s no such thing as an isomorphic layout effect</title>
     <id>https://handlewithcare.dev/blog/no_such_thing_isomorphic_layout_effect/</id>
-    <updated>2025-02-22T08:00:00.000Z</updated>
-    <published>2025-02-22T08:00:00.000Z</published>
+    <updated>2025-02-22T05:00:00.000Z</updated>
+    <published>2025-02-22T05:00:00.000Z</published>
     <link href="https://handlewithcare.dev/blog/no_such_thing_isomorphic_layout_effect/" />
     <author>
       <name>Shane Friedman</name>
@@ -45,8 +45,8 @@
   <entry>
     <title type="text">Tech Debt as Product Strategy</title>
     <id>https://handlewithcare.dev/blog/tech_debt_as_product_strategy/</id>
-    <updated>2025-07-02T07:00:00.000Z</updated>
-    <published>2025-07-02T07:00:00.000Z</published>
+    <updated>2025-07-02T04:00:00.000Z</updated>
+    <published>2025-07-02T04:00:00.000Z</published>
     <link href="https://handlewithcare.dev/blog/tech_debt_as_product_strategy/" />
     <author>
       <name>Morgan Cohn</name>
@@ -61,8 +61,8 @@
   <entry>
     <title type="text">Using React Transitions for low priority text editor updates</title>
     <id>https://handlewithcare.dev/blog/transition_low_priority_editor_updates/</id>
-    <updated>2025-12-18T08:00:00.000Z</updated>
-    <published>2025-12-18T08:00:00.000Z</published>
+    <updated>2025-12-18T05:00:00.000Z</updated>
+    <published>2025-12-18T05:00:00.000Z</published>
     <link href="https://handlewithcare.dev/blog/transition_low_priority_editor_updates/" />
     <author>
       <name>Shane Friedman</name>
@@ -80,8 +80,8 @@ interactive elements are updated immediately following user input.</summary>
   <entry>
     <title type="text">Making React ProseMirror really, really fast</title>
     <id>https://handlewithcare.dev/blog/making_react_prosemirror_really_really_fast/</id>
-    <updated>2026-03-23T07:00:00.000Z</updated>
-    <published>2026-03-23T07:00:00.000Z</published>
+    <updated>2026-03-23T04:00:00.000Z</updated>
+    <published>2026-03-23T04:00:00.000Z</published>
     <link href="https://handlewithcare.dev/blog/making_react_prosemirror_really_really_fast/" />
     <author>
       <name>Shane Friedman</name>
@@ -99,8 +99,8 @@ ProseMirror, and I had to find out if they were right.</summary>
   <entry>
     <title type="text">Announcing Pitter Patter!</title>
     <id>https://handlewithcare.dev/blog/pitter_patter_launch_announcement/</id>
-    <updated>2026-09-04T07:00:00.000Z</updated>
-    <published>2026-09-04T07:00:00.000Z</published>
+    <updated>2026-09-04T04:00:00.000Z</updated>
+    <published>2026-09-04T04:00:00.000Z</published>
     <link href="https://handlewithcare.dev/blog/pitter_patter_launch_announcement/" />
     <author>
       <name>Angela Guo</name>
@@ -109,6 +109,22 @@ ProseMirror, and I had to find out if they were right.</summary>
     <summary type="text">We've been working on a new suite of collaborative rich text editing
 libraries, and we're so excited to share it with you.</summary>
     <content type="html" xml:lang="en" xml:base="http://handlewithcare.dev/blog/pitter_patter_launch_announcement/">
+      
+    </content>
+  </entry>
+
+  <entry>
+    <title type="text">Rust Tokio Mutex vs Std Mutex: It's not about performance</title>
+    <id>https://handlewithcare.dev/blog/rust_tokio_vs_std_mutex/</id>
+    <updated>2026-12-10T05:00:00.000Z</updated>
+    <published>2026-12-10T05:00:00.000Z</published>
+    <link href="https://handlewithcare.dev/blog/rust_tokio_vs_std_mutex/" />
+    <author>
+      <name>Phillip Diffley</name>
+      <uri>https://handlewithcare.dev/#Phillip Diffley</uri>
+    </author>
+    <summary type="text">Back when I made my first web application in Rust, I had to choose between Rust's std mutex and the Tokio mutex for storing some shared state. Discussions I saw primarily pointed to performance as a reason to default to the std mutex. I completely ignored that advice and used the Tokio mutex. Then I ran into some other problems.</summary>
+    <content type="html" xml:lang="en" xml:base="http://handlewithcare.dev/blog/rust_tokio_vs_std_mutex/">
       
     </content>
   </entry>
